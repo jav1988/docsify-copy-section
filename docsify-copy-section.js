@@ -3,40 +3,63 @@
     if (config.enabled === false) return
     var duration = Number(config.duration)
     if (!(duration > 0 && isFinite(duration))) duration = 1800
+    // 只接受十六进制色值，启动时生成一次样式，兼容不支持 CSS 变量的浏览器。
+    var colors = config.colors || {}
+    function color(key, fallback) {
+        var value = colors[key]
+        return typeof value === 'string' && /^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(value) ? value : fallback
+    }
+    var icon = color('icon', '#b83450')
+    var hover = color('hover', '#fff0f2')
+    var darkIcon = color('darkIcon', '#ffafbb')
+    var darkHover = color('darkHover', '#462d39')
+    var surface = color('bubble', '#242936')
+    var text = color('text', '#ffffff')
+    var detailColor = color('detail', '#d4dbea')
+    var check = color('check', '#ffafbb')
     var style = document.createElement('style')
+    var buttonRule = '.markdown-section button.copy-section'
+    var dark = 'html[data-color-scheme="dark"] '
+    var mouse = !window.matchMedia || window.matchMedia('(hover:hover)').matches ||
+        !window.matchMedia('(hover:none)').matches
     style.textContent = [
-        '.markdown-section button.copy-section{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:30px;height:30px;margin-left:6px;padding:0;border:0;border-radius:7px;background:transparent;color:#298866;color:var(--theme-color,#298866);cursor:pointer;opacity:0}',
-        '.markdown-section *:hover>button.copy-section,.markdown-section button.copy-section:focus{opacity:1;background:rgba(64,160,139,.13)}',
-        '.section-copy-status{position:fixed;display:flex;align-items:flex-start;top:0;left:0;box-sizing:border-box;width:auto;max-width:360px;opacity:0;transition:opacity 110ms cubic-bezier(.55,0,1,.45);z-index:99999;background:#183b36;color:#f7fffc;padding:8px 14px 8px 10px;border-radius:12px;box-shadow:0 2px 4px rgba(9,45,37,.12),0 6px 16px rgba(9,45,37,.16);font:500 13px/20px "Microsoft YaHei",sans-serif;letter-spacing:normal;pointer-events:none}',
-        '.section-copy-status small{display:block;margin-top:3px;color:#c2eee1;font:13px/1.5 "Microsoft YaHei",sans-serif;word-break:break-all}',
-        '.section-copy-status i{position:absolute;z-index:0;width:8px;height:8px;background:inherit;transform:rotate(45deg)}',
-        '.section-copy-status b{position:relative;z-index:1;flex:none;width:18px;height:18px;margin:2px 8px 0 0;border-radius:50%;background:#80ebbf}',
-        '.section-copy-status span{position:relative;z-index:1;display:block;flex:1 1 auto;min-width:0;white-space:normal;word-wrap:break-word;padding:0 2px;font:normal 14px/1.6 "Microsoft YaHei","PingFang SC",sans-serif;color:#fff}',
-        '.section-copy-status b:before{content:"";display:block;width:8px;height:4px;border:solid #124538;border-width:0 0 2px 2px;transform:translate(4px,5px) rotate(-45deg)}',
-        '.section-copy-status.visible{opacity:1;transition:opacity 150ms cubic-bezier(.23,1,.32,1)}',
-        '.markdown-section button.copy-section{transition:opacity 120ms ease-out,transform 229ms cubic-bezier(.23,1,.32,1)}',
-        '.markdown-section button.copy-section:active{transform:scale(.97);transition-duration:60ms}',
-        '@media(prefers-reduced-motion:reduce){.markdown-section button.copy-section:active{transform:none}}',
-        '@media (hover:none) and (pointer:coarse){.markdown-section button.copy-section{opacity:.65}}',
-        '@media print{.markdown-section button.copy-section{display:none}}'
+        buttonRule + '{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:30px;height:30px;margin-left:6px;padding:0;border:0;border-radius:9px;cursor:pointer;-webkit-tap-highlight-color:transparent;background:' + hover + ';color:' + icon + ';opacity:' + (config.showIcon === 'always' || !mouse ? 1 : 0) + '}',
+        dark + buttonRule + '{background:' + darkHover + ';color:' + darkIcon + '}',
+        mouse ? '.markdown-section :hover>button.copy-section{opacity:1}' : '',
+        buttonRule + ':focus{opacity:1;outline:2px solid currentColor;outline-offset:2px}',
+        '.section-copy-status{position:fixed;display:flex;align-items:flex-start;top:0;left:0;box-sizing:border-box;max-width:410px;opacity:0;z-index:99999;background:' + surface + ';color:' + text + ';padding:10px 14px 10px 12px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.13),0 6px 18px rgba(0,0,0,.15);letter-spacing:normal;pointer-events:none}',
+        '.section-copy-status small{display:block;margin-top:3px;color:' + detailColor + ';font:13px/1.55 "Microsoft YaHei",sans-serif;word-break:break-all}',
+        '.section-copy-status i{position:absolute;width:8px;height:8px;background:inherit;transform:rotate(45deg)}',
+        '.section-copy-status svg{flex:none;margin:2px 9px 0 0;color:' + check + '}',
+        '.section-copy-status span{position:relative;flex:1 1 auto;min-width:0;white-space:normal;word-wrap:break-word;font:500 14px/22px "Microsoft YaHei","PingFang SC",sans-serif;color:inherit}',
+        '.section-copy-status.visible{opacity:1}',
+        '@media print{.markdown-section button.copy-section,.section-copy-status{display:none}}'
     ].join('')
-    if (config.showIcon === 'always') style.textContent += '.markdown-section button.copy-section{opacity:1}'
-    if (config.animation === false) {
-        style.textContent += '.section-copy-status,.section-copy-status.visible,.markdown-section button.copy-section,.markdown-section button.copy-section:active{transition:none;transform:none}'
+    if (config.animation !== false) {
+        style.textContent += '.section-copy-status{transition:opacity 100ms ease-in}.section-copy-status.visible{transition:opacity 150ms ease-out}' +
+            buttonRule + '{transition:opacity 120ms ease-out,transform 160ms ease-out}' +
+            buttonRule + ':active{transform:scale(.97);transition-duration:60ms}' +
+            '@media(prefers-reduced-motion:reduce){' + buttonRule + ':active{transform:none}}'
     }
     document.head.appendChild(style)
     var status = document.createElement('div')
     status.setAttribute('role', 'status')
     status.className = 'section-copy-status'
-    status.innerHTML = '<i aria-hidden="true"></i><b aria-hidden="true"></b><span></span>'
+    status.innerHTML = '<i aria-hidden="true"></i><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="8"/><path d="M5.4 9l2.4 2.5 4.9-5" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>'
     var arrow = status.firstChild
     document.body.appendChild(status)
     var timer
-    function hide() { status.classList.remove('visible') }
-    window.addEventListener('scroll', hide, true)
-    window.addEventListener('resize', hide)
+    function hide() {
+        clearTimeout(timer)
+        status.classList.remove('visible')
+        window.removeEventListener('scroll', hide, true)
+        window.removeEventListener('resize', hide)
+    }
     function show(button, url, title) {
         if (!document.body.contains(button)) return
+        var rect = button.getBoundingClientRect()
+        var zoom = rect.width / button.offsetWidth || 1
+        var viewport = document.documentElement.clientWidth
         var message = status.lastChild
         message.textContent = typeof config.successText === 'string' ? config.successText : '复制成功'
         function detail(text) {
@@ -49,14 +72,12 @@
         // 固定测量起点，避免上一次气泡位置影响本次换行。
         status.style.left = '0px'
         status.style.top = '0px'
-        var zoom = button.getBoundingClientRect().width / button.offsetWidth || 1
-        status.style.maxWidth = Math.min(360, (document.documentElement.clientWidth - 20) / zoom) + 'px'
-        var rect = button.getBoundingClientRect()
+        status.style.maxWidth = Math.min(410, (viewport - 20) / zoom) + 'px'
         var bounds = status.getBoundingClientRect()
         var width = bounds.width
         var height = bounds.height
         var scale = width / status.offsetWidth || 1
-        var limit = document.documentElement.clientWidth - width - 8
+        var limit = viewport - width - 8
         var x = rect.right + 10
         var y = (rect.top + rect.bottom - height) / 2
         arrow.style.cssText = 'left:-4px;top:50%;margin-top:-4px'
@@ -75,6 +96,8 @@
         status.style.top = Math.max(8, Math.min(innerHeight - height - 8, Math.round(y))) / scale + 'px'
         status.classList.add('visible')
         clearTimeout(timer)
+        window.addEventListener('scroll', hide, true)
+        window.addEventListener('resize', hide)
         timer = setTimeout(hide, duration)
     }
 
