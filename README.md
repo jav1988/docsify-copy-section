@@ -26,10 +26,33 @@ window.$docsify = {
         showTitle: false,         // 气泡中显示章节标题，不影响剪贴板内容
         preserveChinese: true,    // 保留链接中的中文，false 使用浏览器编码地址
         position: 'auto',         // auto 自动，right 右侧，top 上方，bottom 下方，空间不足时自动调整
-        animation: true           // 是否启用图标按压和气泡淡入淡出效果
+        animation: true,          // 是否启用图标按压和气泡淡入淡出效果
+        colors: {                       // 支持 #RGB 或 #RRGGBB，删除单项恢复默认
+            icon: '#b83450',            // 浅色主题链接图标
+            hover: '#fff0f2',           // 浅色主题图标底色
+            darkIcon: '#ffafbb',        // 深色主题链接图标
+            darkHover: '#462d39',       // 深色主题图标底色
+            bubble: '#242936',          // 气泡和箭头底色
+            text: '#ffffff',            // 成功提示文字
+            detail: '#d4dbea',          // 章节标题和链接文字
+            check: '#ffafbb'            // 成功对勾
+        }
     },
 }
 ```
+
+## 自定义配色
+
+只需在 `copySection.colors` 中填写要修改的颜色。例如，下面的配置只改变气泡底色和对勾颜色，其他颜色沿用默认值。
+
+```javascript
+colors: {
+    bubble: '#182235',
+    check: '#9ecaff'
+}
+```
+
+颜色支持三位或六位十六进制值。省略或填写无效值时，该项恢复默认。页面的 `<html>` 带有 `data-color-scheme="dark"` 时，图标自动使用 `darkIcon` 和 `darkHover`。两种主题共用气泡配色。若改用浅色气泡，请同时设置深色的 `text`、`detail` 和 `check`。
 
 ## 常用调整
 
@@ -38,6 +61,7 @@ window.$docsify = {
 - `position` 为 `auto` 时优先放在图标右侧，空间不足时改到上方或下方。`right` 也会在空间不足时避让。
 - `preserveChinese` 为 `true` 时，中文会还原为可读文字，空格、分隔符等原有的 ASCII 转义会保留。气泡内的链接与剪贴板一致。
 - 配置只在加载时读取。修改后按 Ctrl+F5 强制刷新。
+- 全文共用一个气泡。仅显示期间监听滚动和窗口大小变化，滚动时立即收起。设为 `animation: false` 可关闭过渡效果。
 
 ## 验证与兼容性
 
